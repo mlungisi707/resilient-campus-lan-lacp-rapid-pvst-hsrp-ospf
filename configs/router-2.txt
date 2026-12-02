@@ -1,0 +1,40 @@
+! ============================================================
+! Router-2 | Ping My Network router
+! Role: HSRP Standby gateway (priority 100), OSPF router ID 2.2.2.2
+! Commands are in the order they were typed.
+! All commands were accepted by the simulator.
+! ============================================================
+
+enable
+configure terminal
+hostname Router-2
+interface loopback 0
+ ip address 172.16.2.1 255.255.255.0
+ ip ospf network point-to-point
+exit
+interface g0/0
+ no shutdown
+exit
+interface g0/0.10
+ encapsulation dot1q 10
+ ip address 10.10.10.3 255.255.255.0
+ standby 10 ip 10.10.10.1
+exit
+interface g0/0.20
+ encapsulation dot1q 20
+ ip address 10.20.20.3 255.255.255.0
+ standby 20 ip 10.20.20.1
+exit
+router ospf 1
+ router-id 2.2.2.2
+ network 172.16.2.0 0.0.0.255 area 0
+ network 10.10.10.0 0.0.0.255 area 0
+ network 10.20.20.0 0.0.0.255 area 0
+end
+
+! --- Router-facing port test (Figures 23, 24) ---
+! interface g0/0 -> shutdown / no shutdown
+
+! --- Verification ---
+show standby brief
+show ip route ospf | begin Gateway

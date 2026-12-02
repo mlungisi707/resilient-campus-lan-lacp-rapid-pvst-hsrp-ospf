@@ -1,0 +1,18 @@
+! ============================================================
+! Rogue-Switch | Ping My Network L2 switch, used only for the last test
+! Role: attacker. Priority 0 makes it try to become the root bridge.
+! Connected to Switch-A Fa0/12 (Fa0/1 on this switch).
+! All commands were accepted by the simulator.
+! ============================================================
+
+enable
+configure terminal
+hostname Rogue-Switch
+vlan 10
+exit
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10 priority 0
+interface fastEthernet 0/1
+ switchport mode access
+ switchport access vlan 10
+end

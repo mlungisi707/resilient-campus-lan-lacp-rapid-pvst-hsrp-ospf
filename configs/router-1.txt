@@ -1,0 +1,55 @@
+! ============================================================
+! Router-1 | Ping My Network router
+! Role: HSRP Active gateway (priority 110, preempt), OSPF router ID 1.1.1.1
+! Commands are in the order they were typed, grouped by stage.
+! All commands were accepted by the simulator.
+! ============================================================
+
+! --- Stage 1: loopback, VLAN 10 sub-interface, HSRP group 10, first OSPF network ---
+enable
+configure terminal
+hostname Router-1
+interface loopback 0
+ ip address 172.16.1.1 255.255.255.0
+exit
+interface g0/0
+ no shutdown
+exit
+interface g0/0.10
+ encapsulation dot1q 10
+ ip address 10.10.10.2 255.255.255.0
+ standby 10 ip 10.10.10.1
+exit
+router ospf 1
+ router-id 1.1.1.1
+ network 172.16.1.0 0.0.0.255 area 0
+end
+
+! --- Stage 2: HSRP priority and preempt, VLAN 20 sub-interface, OSPF over both VLANs ---
+configure terminal
+interface loopback 0
+ ip ospf network point-to-point
+exit
+interface g0/0.10
+ standby 10 priority 110
+ standby 10 preempt
+exit
+interface g0/0.20
+ encapsulation dot1q 20
+ ip address 10.20.20.2 255.255.255.0
+ standby 20 ip 10.20.20.1
+ standby 20 priority 110
+ standby 20 preempt
+exit
+router ospf 1
+ network 10.10.10.0 0.0.0.255 area 0
+ network 10.20.20.0 0.0.0.255 area 0
+end
+
+! --- Failure test (not part of the build) ---
+! interface g0/0 -> shutdown / no shutdown  (graceful router failure)
+
+! --- Verification ---
+show standby brief
+show ip ospf neighbor
+show ip route ospf | begin Gateway

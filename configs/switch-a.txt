@@ -1,0 +1,76 @@
+! ============================================================
+! Switch-A | Ping My Network L2 switch (Fa0/1-24, Gi0/1-2)
+! Role: access switch for VLAN 10 (PC-A, PC-B), backup root bridge
+! Commands are in the order they were typed, grouped by stage.
+! All commands were accepted by the simulator.
+! ============================================================
+
+! --- Stage 1: VLANs, Rapid PVST+, PortFast/BPDU Guard defaults, Po1 to Switch-B ---
+enable
+configure terminal
+hostname Switch-A
+vlan 10
+ name USERS-10
+vlan 20
+ name USERS-20
+vlan 99
+ name NATIVE-UNUSED
+exit
+spanning-tree mode rapid-pvst
+spanning-tree portfast default
+spanning-tree portfast bpduguard default
+interface range fastEthernet 0/1 - 2
+ channel-group 1 mode active
+exit
+interface port-channel 1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,99
+end
+
+! --- Stage 2: Po2 to Switch-C ---
+configure terminal
+interface range fastEthernet 0/3 - 4
+ channel-group 2 mode active
+exit
+interface port-channel 2
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,99
+end
+
+! --- Stage 3: backup root bridge and PC ports (VLAN 10) ---
+configure terminal
+spanning-tree vlan 10,20 priority 8192
+interface range fastEthernet 0/10 - 11
+ switchport mode access
+ switchport access vlan 10
+end
+
+! --- Stage 4: rogue-switch test port (guard off on purpose, then back on) ---
+configure terminal
+interface fastEthernet 0/12
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree bpduguard disable
+end
+! Rogue-Switch connected here: it steals the root (Figure 11)
+configure terminal
+interface fastEthernet 0/12
+ no spanning-tree bpduguard disable
+ shutdown
+ no shutdown
+end
+! BPDU Guard err-disables Fa0/12 (Figure 12)
+
+! --- Failure tests (not part of the build) ---
+! Member cable:  interface fastEthernet 0/2  -> shutdown / no shutdown
+! Whole bundle:  interface range fastEthernet 0/1 - 2 -> shutdown / no shutdown
+
+! --- Verification ---
+show etherchannel summary | begin Group
+show interfaces trunk
+show spanning-tree vlan 10
+show spanning-tree interface fastEthernet 0/10 detail | include ortfast|pdu
+show spanning-tree summary
+show interfaces status err-disabled
