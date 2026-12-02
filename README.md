@@ -205,7 +205,7 @@ The evidence figures show VLAN 10. VLAN 20 uses the same priority command (see `
 | Whole bundle | Switch-A Fa0/1 and Fa0/2 shut together, Po1 down | Run 1: 1 of 90 lost. Run 2: 1 of 35 lost. Run 3 (demo video): 1 of 35 lost | Figures 15 to 18 |
 | Router | Router-1 g0/0 shut, HSRP fails over | 0 of 60 lost, gateway MAC unchanged | Figures 19 to 22 |
 
-**Demo video:** [Watch the failover test](VIDEO_LINK_HERE)
+**Demo video:** [Watch the failover test](https://youtu.be/UTkLoW68VhA)
 
 ### Member cable
 
